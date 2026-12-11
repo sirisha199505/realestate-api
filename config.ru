@@ -23,11 +23,18 @@ use Rack::Cors do
   end
 end
 
-App.load!
+begin
+  App.load!
+rescue Exception => e
+  # Print one clear line so the real cause is easy to spot in hosting logs.
+  warn "BOOT FAILED: #{e.class}: #{e.message}"
+  raise
+end
 
 run App::Routes
 
-if App.development?
+# Auto-reload only when the dev-only 'listen' gem is installed (it is not in the Docker image).
+if App.development? && defined?(Listen)
   Listen.to(File.expand_path(File.dirname(__FILE__)), only: %r{.rb$}) do |added, modified, removed|
     files_to_reload = added + modified
     

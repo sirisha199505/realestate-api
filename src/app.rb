@@ -24,7 +24,9 @@ module App
     end
 
     def db_url
-      ENV['DB_URL'] || raise("DB_URL environment variable is not set. Please create a .env file.")
+      url = ENV['DB_URL'].to_s.strip
+      raise("DB_URL environment variable is not set. Add it in your host's environment settings (or a local .env file).") if url.empty?
+      url
     end
 
     def load!
