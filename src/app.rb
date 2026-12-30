@@ -61,7 +61,8 @@ module App
         after_connect: Proc.new { logger.info("Database connection established") }
       )
       @db.extension(:connection_validator)
-      @db.pool.connection_validation_timeout = 3600
+      # Neon closes idle connections, so check each one before use
+      @db.pool.connection_validation_timeout = -1
     end
     
     def setup_aws_config

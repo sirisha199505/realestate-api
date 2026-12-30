@@ -1,6 +1,6 @@
 class App::Services::Plots < App::Services::Base
   STATUSES = %w[available booked sold mortgaged].freeze
-  PLOT_NOS = (1..95).freeze
+  PLOT_NOS = (1..96).freeze
 
   # Public — the layout map needs the live status of each plot
   def list
