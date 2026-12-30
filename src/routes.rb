@@ -17,7 +17,7 @@ class App::Routes < Roda
   def do_crud(klass, r, only='CRUDL', opts = {})
     r.post { klass[r, opts].create } if only.include?('C')
     r.get(Integer) {|id| klass[r, opts.merge(id: id)].get} if only.include?('R')
-    r.get { klass[r, opts].list } if only.include?('L')
+    r.get(true) { klass[r, opts].list } if only.include?('L')
     r.put(Integer) {|id| klass[r, opts.merge(id: id)].update } if only.include?('U')
     r.delete(Integer) {|id| klass[r, opts.merge(id: id)].delete } if only.include?('D')
   end
@@ -50,7 +50,9 @@ class App::Routes < Roda
       r.post('reset-password') { Users[r].reset_password }
 
       # Health check — GET /api  or  GET /api/health
-      r.get do
+      # `true` = only when nothing is left in the path. A bare `r.get do` matches
+      # every GET under /api and hides all the routes below it.
+      r.get true do
         { status: 'ok', service: 'Abivya Real Estate API', version: 1 }
       end
 
@@ -64,9 +66,12 @@ class App::Routes < Roda
 
       # Public: list products (optionally filtered by ?category=)
       r.on 'products' do
-        r.get { Products[r].list }
+        r.get(true) { Products[r].list }
         r.get(Integer) { |id| Products[r, id: id].get }
       end
+
+      # Public: live plot statuses for the layout map
+      r.get('plots') { Plots[r].list }
 
       # Public: place an order from the checkout page
       r.post('orders') { Orders[r].place }
@@ -96,14 +101,16 @@ class App::Routes < Roda
           end
 
           r.on 'orders' do
-            r.get { Orders[r].list }
+            r.get(true) { Orders[r].list }
             r.get(Integer) { |id| Orders[r, id: id].get }
             r.put(Integer) { |id| Orders[r, id: id].update_status }
           end
 
           r.on 'customers' do
-            r.get { Customers[r].list }
+            r.get(true) { Customers[r].list }
           end
+
+          r.put('plots') { Plots[r].update_statuses }
         end
 
       rescue => e
